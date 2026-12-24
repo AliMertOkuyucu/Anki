@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tekrar">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<title>Tekrar</title>
+<style>
+:root{--bg:#f6f6f3;--panel:#fff;--text:#1d1f23;--muted:#6b7078;--line:#e3e3de;--accent:#2f6fd6;--new:#2f6fd6;--lrn:#c9433b;--due:#2e8b57;--hard:#b7791f;--btn:#ececE7;--radius:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--panel:#1b1e23;--text:#e7e8ea;--muted:#9aa0a8;--line:#2a2e35;--accent:#4f8ff7;--new:#5b9bff;--lrn:#ff6b61;--due:#4cc38a;--hard:#e0a43a;--btn:#262a32}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{max-width:680px;margin:0 auto;padding:10px 16px 48px;min-height:100vh}
+header.bar{display:flex;align-items:center;gap:8px;min-height:50px;margin-bottom:8px}
+header.bar h1{font-size:21px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.mode.warn{color:var(--lrn);border-color:var(--lrn)}
+button{font:inherit;color:inherit;background:var(--btn);border:1px solid transparent;border-radius:10px;padding:10px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.primary{background:var(--accent);color:#fff}
+button.ghost{background:transparent}
+button.danger{color:var(--lrn)}
+button.back{font-size:26px;line-height:1;padding:4px 12px 8px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:none}
+.row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.counts{display:flex;gap:12px;font-variant-numeric:tabular-nums;font-weight:600}
+.c-new{color:var(--new)}.c-lrn{color:var(--lrn)}.c-due{color:var(--due)}.c-zero{color:var(--muted);font-weight:400}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.actions.stretch>button{flex:1 1 0;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.panel h3{margin:0 0 4px;font-size:16px}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
+textarea,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;margin:0}
+input[type=file]{padding:8px}
+.check{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.muted{color:var(--muted)}.small{font-size:13px}
+p{margin:6px 0}
+.empty{text-align:center;color:var(--muted);padding:28px 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats .n{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.stats .l{font-size:13px;color:var(--muted)}
+.big{width:100%;padding:15px;font-size:17px;font-weight:600}
+.study{display:flex;flex-direction:column;min-height:calc(100vh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.studycounts{text-align:center;margin:0 0 10px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;justify-content:center;gap:14px}
+.studycounts .cur{text-decoration:underline;text-underline-offset:4px}
+.card{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px 20px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:25px;white-space:pre-wrap;word-break:break-word;cursor:pointer;min-height:260px;user-select:text;-webkit-user-select:text}
+.card hr{border:none;border-top:1px solid var(--line);margin:22px 0;width:100%}
+.card .back{font-size:22px}
+.answer{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.answer button{padding:12px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600}
+.answer .ivl{font-size:12px;color:var(--muted);font-weight:400}
+.answer .again{color:var(--lrn)}.answer .hard{color:var(--hard)}.answer .good{color:var(--due)}.answer .easy{color:var(--new)}
+.tools{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.tools button{font-size:14px;padding:8px 12px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.overlay{align-items:center}}
+.dialog{background:var(--panel);border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:85vh;overflow:auto}
+.dialog h2{margin:0 0 8px;font-size:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:60;max-width:90%;text-align:center}
+.badge{font-size:12px;border-radius:6px;padding:2px 6px;background:var(--btn);color:var(--muted);white-space:nowrap}
+.brow{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.brow:last-child{border-bottom:none}
+.brow .t{flex:1;min-width:0}
+.brow .f{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .b{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:6px;background:var(--btn);border-radius:3px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .2s}
+.banner{border:1px solid var(--lrn);color:var(--lrn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.card .back.long{text-align:left;font-size:17px;line-height:1.5}
+.card .back.long .main{font-size:22px;font-weight:600;text-align:center;margin-bottom:10px}
+.airow{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.spk{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--btn);color:var(--accent);vertical-align:middle;flex:none}
+.spk svg{width:22px;height:22px}
+.fronthead{display:flex;align-items:center;justify-content:center;gap:12px}
+.card .ex{cursor:pointer;border-radius:6px;padding:1px 4px;margin:0 -4px}
+.card .ex:active{background:var(--btn)}
+.card .ex .s{color:var(--accent);font-size:13px;margin-left:6px}
+.card .gap{height:.7em}
+.fieldhead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.fieldhead label{margin-bottom:6px}
+.fieldhead .spk{width:36px;height:36px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const MIN = 60e3, HOUR = 3600e3, DAY = 86400e3, LEARN_AHEAD = 20 * MIN;
+const DEFAULTS = { id: "settings", kind: "settings", newPerDay: 20, learnSteps: [1, 10], relearnSteps: [10], gradIvl: 1, easyIvl: 4, maxIvl: 36500, dayStartHour: 4,
+  aiContext: "Türkçe anadilli, İngilizce kelime öğrenen bir yetişkin", aiAutoFill: false,
+  ttsAuto: true, ttsRate: 0.9, ttsVoice: "" };
+const LS_KEY = "tekrar.v1";
+const S = {
+  decks: new Map(), cards: new Map(), settings: { ...DEFAULTS },
+  mode: "loading", loading: true, cloudWarn: false, cloudErr: null,
+  view: { name: "home" }, undo: null, extraNew: {}, lastDeck: null, downloads: null, sample: null
+};
+const app = document.getElementById("app");
+let col = null;
+
+/* ---------- helpers ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function uid(p) { return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = !!v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+function mount(els) { app.replaceChildren(...els.flat().filter(Boolean)); }
+let toastTimer = null;
+function toast(msg) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = h("div", { class: "toast", role: "status", text: msg });
+  document.body.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 2600);
+}
+const lower = s => (s || "").toLocaleLowerCase("tr");
+function fmtIvl(ms) {
+  const m = ms / MIN;
+  if (m < 1) return "<1 dk";
+  if (m < 60) return Math.round(m) + " dk";
+  const hr = m / 60;
+  if (hr < 24) return Math.round(hr) + " sa";
+  const d = ms / DAY;
+  const one = x => x.toFixed(1).replace(/\.0$/, "").replace(".", ",");
+  if (d < 30) return Math.round(d) + " g";
+  if (d < 365) return one(d / 30) + " ay";
+  return one(d / 365) + " yıl";
+}
+function dayIndex(t) {
+  const d = new Date(t - (S.settings.dayStartHour || 0) * HOUR);
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * MIN) / DAY);
+}
+
+/* ---------- storage ---------- */
+function applyLocal(o) {
+  if (o.kind === "deck") S.decks.set(o.id, o);
+  else if (o.kind === "card") S.cards.set(o.id, o);
+  else if (o.kind === "settings") S.settings = { ...DEFAULTS, ...o };
+}
+function removeLocal(id) {
+  S.decks.delete(id); S.cards.delete(id);
+  if (id === "settings") S.settings = { ...DEFAULTS };
+}
+function lsRead() { try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function lsWrite() {
+  if (S.mode !== "local") return;
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ decks: [...S.decks.values()], cards: [...S.cards.values()], settings: S.settings }));
+  } catch (e) { toast("Bu cihaza kaydedilemedi: tarayıcı depolaması kapalı veya dolu"); }
+}
+const chains = new Map();
+function chain(id, fn) {
+  const prev = chains.get(id) || Promise.resolve();
+  const p = prev.catch(() => {}).then(fn);
+  chains.set(id, p);
+  p.catch(() => {}).finally(() => { if (chains.get(id) === p) chains.delete(id); });
+  return p;
+}
+async function retry(fn) {
+  let d = 500;
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (e) {
+      const c = e && e.code;
+      if ((c === "resource_exhausted" || c === "unavailable") && i < 5) { await sleep(d + Math.random() * d); d *= 2; continue; }
+      throw e;
+    }
+  }
+}
+function errMsg(e) {
+  const c = e && e.code;
+  if (c === "quota_exceeded") return "Depolama sınırı doldu, bazı kartları silmen gerekiyor";
+  if (c === "revoked") return "Erişim kesildi, sayfayı yeniden aç";
+  return "Kaydedilemedi" + (c ? " (" + c + ")" : "");
+}
+function put(o, quiet) {
+  o = { ...o, updated: Date.now() };
+  applyLocal(o);
+  if (S.mode === "cloud") {
+    return chain(o.id, () => retry(() => col.doc(o.id).set(o))).catch(e => { if (!quiet) toast(errMsg(e)); throw e; });
+  }
+  lsWrite();
+  return Promise.resolve();
+}
+function del(id, quiet) {
+  removeLocal(id);
+  if (S.mode === "cloud") {
+    return chain(id, () => retry(() => col.doc(id).delete())).catch(e => { if (!quiet) toast(errMsg(e)); throw e; });
+  }
+  lsWrite();
+  return Promise.resolve();
+}
+async function bulk(items, fn, onProg) {
+  const N = items.length;
+  if (S.mode !== "cloud") {
+    const keep = S.mode; S.mode = "bulk";
+    for (const it of items) fn === put ? applyLocal({ ...it, updated: Date.now() }) : removeLocal(it);
+    S.mode = keep; lsWrite(); onProg && onProg(N, N);
+    return { ok: N, fail: 0, err: null };
+  }
+  let i = 0, done = 0, fail = 0, err = null;
+  async function worker() {
+    while (i < N) {
+      const it = items[i++];
+      try { await fn(it, true); }
+      catch (e) { fail++; err = e; if (e && e.code === "quota_exceeded") i = N; }
+      done++; onProg && onProg(done, N);
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  return { ok: done - fail, fail, err };
+}
+
+/* ---------- scheduler (SM-2, Anki tarzı) ---------- */
+function schedule(card, rating, now, preview) {
+  const s = S.settings;
+  const c = { ...card };
+  if (!preview) { c.reps = (c.reps || 0) + 1; c.lastReview = now; if (!c.firstStudied) c.firstStudied = now; }
+  if (c.state === "new") { c.state = "learning"; c.step = 0; }
+  const graduate = ivl => { c.state = "review"; c.step = 0; c.ivl = ivl; c.ease = c.ease || 2.5; c.due = now + ivl * DAY; };
+  if (c.state === "learning" || c.state === "relearning") {
+    const steps = c.state === "relearning" ? s.relearnSteps : s.learnSteps;
+    const relearn = c.state === "relearning";
+    const step = Math.min(c.step || 0, steps.length - 1);
+    if (rating === 1) { c.step = 0; c.due = now + steps[0] * MIN; }
+    else if (rating === 2) {
+      const d = step === 0 ? (steps.length > 1 ? (steps[0] + steps[1]) / 2 : steps[0] * 1.5) : steps[step];
+      c.step = step; c.due = now + d * MIN;
+    }
+    else if (rating === 3) {
+      if (step + 1 >= steps.length) graduate(relearn ? Math.max(1, c.ivl || 1) : s.gradIvl);
+      else { c.step = step + 1; c.due = now + steps[c.step] * MIN; }
+    }
+    else graduate(relearn ? Math.max(1, c.ivl || 1) + 1 : s.easyIvl);
+    return c;
+  }
+  const ivl = c.ivl || 1, ease = c.ease || 2.5;
+  const overdue = Math.max(0, dayIndex(now) - dayIndex(c.due || now));
+  if (rating === 1) {
+    c.lapses = (c.lapses || 0) + 1;
+    c.ease = Math.max(1.3, ease - 0.2);
+    c.ivl = 1;
+    c.state = "relearning"; c.step = 0;
+    c.due = now + s.relearnSteps[0] * MIN;
+    return c;
+  }
+  const hardN = Math.max(ivl + 1, Math.round(ivl * 1.2));
+  const goodN = Math.max(hardN + 1, Math.round((ivl + overdue / 2) * ease));
+  const easyN = Math.max(goodN + 1, Math.round((ivl + overdue) * ease * 1.3));
+  let n = rating === 2 ? hardN : rating === 3 ? goodN : easyN;
+  if (rating === 2) c.ease = Math.max(1.3, ease - 0.15);
+  if (rating === 4) c.ease = ease + 0.15;
+  if (!preview && n > 2) {
+    const f = n < 7 ? 1 : n < 30 ? Math.max(2, n * 0.15) : Math.max(4, n * 0.05);
+    n = Math.max(ivl + 1, Math.round(n - f + Math.random() * 2 * f));
+  }
+  c.ivl = Math.min(s.maxIvl, n);
+  c.due = now + c.ivl * DAY;
+  return c;
+}
+function collect(deckId, now) {
+  const today = dayIndex(now);
+  const lrn = [], rev = [], nw = [];
+  let newToday = 0, total = 0, newTotal = 0;
+  for (const c of S.cards.values()) {
+    if (c.deck !== deckId) continue;
+    total++;
+    if (c.firstStudied && dayIndex(c.firstStudied) === today) newToday++;
+    if (c.state === "new") newTotal++;
+    if (c.buried === today) continue;
+    if (c.state === "new") nw.push(c);
+    else if (c.state === "review") { if (dayIndex(c.due) <= today) rev.push(c); }
+    else if (dayIndex(c.due) <= today) lrn.push(c);
+  }
+  const limit = (S.settings.newPerDay | 0) + (S.extraNew[deckId] || 0);
+  const newAvail = Math.max(0, Math.min(nw.length, limit - newToday));
+  return { lrn, rev, nw, newAvail, total, newTotal, newToday };
+}
+function deckCounts(deckId) {
+  const q = collect(deckId, Date.now());
+  return { new: q.newAvail, lrn: q.lrn.length, due: q.rev.length, total: q.total, newTotal: q.newTotal, nwLeft: q.nw.length };
+}
+function nextCard(deckId) {
+  const now = Date.now();
+  const q = collect(deckId, now);
+  const lrnNow = q.lrn.filter(c => c.due <= now).sort((a, b) => a.due - b.due);
+  if (lrnNow.length) return { card: lrnNow[0] };
+  const rev = q.rev.sort((a, b) => (a.due - b.due) || (a.id < b.id ? -1 : 1));
+  const nw = q.nw.sort((a, b) => (a.created || 0) - (b.created || 0)).slice(0, q.newAvail);
+  if (rev.length && nw.length) return { card: Math.random() < nw.length / (nw.length + rev.length) ? nw[0] : rev[0] };
+  if (rev.length) return { card: rev[0] };
+  if (nw.length) return { card: nw[0] };
+  const later = q.lrn.sort((a, b) => a.due - b.due);
+  if (later.length) {
+    if (later[0].due - now <= LEARN_AHEAD) return { card: later[0] };
+    return { wait: later[0].due };
+  }
+  return {};
+}
+function cardKind(c) { return c.state === "new" ? "new" : c.state === "review" ? "due" : "lrn"; }
+
+/* ---------- otomatik doldurma (Claude) ---------- */
+const AI_FATAL = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed", "session_expired", "rate_limited"];
+function aiErr(e) {
+  const c = e && e.code;
+  if (c === "not_granted") return "Claude kullanımına izin verilmedi";
+  if (c === "sampling_disabled" || c === "capability_disabled" || c === "not_declared") return "Otomatik doldurma burada kullanılamıyor";
+  if (c === "rate_limited") return "Çok fazla istek ya da kullanım sınırı, biraz sonra tekrar dene";
+  if (c === "session_expired") return "Oturum düştü, claude.ai'ye yeniden giriş yap";
+  if (c === "refused") return "Bu kelime için içerik üretilemedi";
+  if (c === "invalid_json") return "Cevap okunamadı, tekrar dene";
+  if (c === "cancelled") return "Durduruldu";
+  return "Şu an olmadı, tekrar dene";
+}
+async function aiLookupMany(words) {
+  const prompt =
+`Kelime kartlarının arka yüzünü hazırlıyorsun. Öğrenen kişi: ${S.settings.aiContext || DEFAULTS.aiContext}.
+
+Kelimeler/ifadeler (JSON dizisi): ${JSON.stringify(words)}
+
+Her biri için:
+- tr: en yaygın Türkçe anlam(lar), en fazla 3, virgülle ayrılmış
+- pos: sözcük türü Türkçe (fiil, isim, sıfat, zarf, bağlaç, edat, deyim, phrasal verb...). Birden fazla yaygın türü varsa en fazla 2 tanesini yaz.
+- definition: kısa, basit İngilizce tanım (tek cümle)
+- examples: 2 doğal örnek cümle; her biri {"en": İngilizce cümle, "tr": Türkçe çevirisi}
+- usage: hangi bağlamda kullanıldığını anlatan tek kısa Türkçe cümle (resmi/gündelik, akademik, olumsuz anlam taşır mı, karıştırılan kelime vb.)
+- synonyms: en fazla 3 İngilizce eş anlamlı
+- collocations: en fazla 3 sık kalıp (ör. "make a decision")
+Kelime Türkçe verilmişse İngilizce karşılığını tr alanının başına koy ve örnekleri o İngilizce kelimeyle kur.
+Emin olmadığın bilgiyi uydurma; tanımadığın kelimede tr alanına "?" yaz, diğer alanları boş bırak.
+
+Sadece bir JSON dizisiyle cevap ver: verilen her kelime için bir nesne, aynı sırada. Her nesnenin "word" alanı verilen kelimenin aynısı olsun. Örnek:
+[{"word":"abandon","tr":"terk etmek, vazgeçmek","pos":"fiil","definition":"to leave someone or something completely","examples":[{"en":"They had to abandon the car in the snow.","tr":"Arabayı karda bırakmak zorunda kaldılar."}],"usage":"Resmi ve yazılı metinlerde sık; çoğu zaman zorunluluk ya da umutsuzluk anlamı taşır.","synonyms":["desert","give up"],"collocations":["abandon hope","abandon a plan"]}]`;
+  const res = await S.sample.json(prompt, { modelTier: "quick" });
+  return Array.isArray(res) ? res : (res && typeof res === "object" ? [res] : []);
+}
+function formatBack(o) {
+  if (!o || typeof o !== "object") return "";
+  const str = v => (v == null ? "" : String(v).trim());
+  const arr = v => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+  const L = [];
+  const tr = str(o.tr), pos = str(o.pos);
+  if (tr) L.push(tr + (pos ? "  (" + pos + ")" : ""));
+  else if (pos) L.push("(" + pos + ")");
+  if (str(o.definition)) L.push("", str(o.definition));
+  const ex = Array.isArray(o.examples) ? o.examples.filter(e => e && str(e.en)) : [];
+  if (ex.length) { L.push("", "Örnek:"); for (const e of ex) { L.push("• " + str(e.en)); if (str(e.tr)) L.push("  " + str(e.tr)); } }
+  if (str(o.usage)) L.push("", "Kullanım: " + str(o.usage));
+  const syn = arr(o.synonyms), col = arr(o.collocations);
+  if (syn.length || col.length) L.push("");
+  if (syn.length) L.push("Eş anlamlı: " + syn.join(", "));
+  if (col.length) L.push("Kalıplar: " + col.join(", "));
+  return L.join("\n").trim();
+}
+async function fillCards(ids, onProg) {
+  const todo = ids.filter(id => { const c = S.cards.get(id); return c && !(c.back || "").trim(); });
+  let done = 0, ok = 0, err = null;
+  for (let i = 0; i < todo.length; i += 10) {
+    const chunk = todo.slice(i, i + 10).map(id => S.cards.get(id)).filter(Boolean);
+    if (!chunk.length) continue;
+    try {
+      const res = await aiLookupMany(chunk.map(c => c.front));
+      chunk.forEach((c, k) => {
+        const r = res.find(x => x && lower(String(x.word || "")).trim() === lower(c.front).trim()) || res[k];
+        const back = formatBack(r);
+        const cur = S.cards.get(c.id);
+        if (back && cur && !(cur.back || "").trim()) { put({ ...cur, back }).catch(() => {}); ok++; }
+      });
+    } catch (e) {
+      err = e;
+      if (AI_FATAL.includes(e && e.code)) break;
+    }
+    done += chunk.length;
+    onProg && onProg(done, todo.length);
+  }
+  return { ok, total: todo.length, err };
+}
+const fillQueue = new Set();
+let fillTimer = null, filling = false;
+function queueFill(ids) {
+  ids.forEach(id => fillQueue.add(id));
+  clearTimeout(fillTimer);
+  fillTimer = setTimeout(runFillQueue, 1200);
+}
+async function runFillQueue() {
+  if (filling || !fillQueue.size || !S.sample) return;
+  filling = true;
+  const ids = [...fillQueue]; fillQueue.clear();
+  const big = ids.length > 10;
+  const r = await fillCards(ids, big ? (d, n) => toast(`Arka yüzler dolduruluyor ${d}/${n}`) : null);
+  filling = false;
+  if (r.err) toast(aiErr(r.err) + (r.ok ? ` (${r.ok} kart dolduruldu)` : ""));
+  else if (big || r.ok > 1) toast(`${r.ok} kartın arka yüzü dolduruldu`);
+  refresh();
+  if (fillQueue.size) runFillQueue();
+}
+function aiRow(f, b) {
+  if (!S.sample) return null;
+  const st = h("span", { class: "muted small" });
+  const btn = h("button", { onclick: async () => {
+    const w = f.value.trim();
+    if (!w) { toast("Önce ön yüze kelimeyi yaz"); f.focus(); return; }
+    if (b.value.trim() && !(await ask("Arka yüzü değiştir", "Mevcut arka yüz otomatik içerikle değiştirilecek.", "Değiştir"))) return;
+    btn.disabled = true; st.textContent = "Hazırlanıyor...";
+    try {
+      const res = await aiLookupMany([w]);
+      const back = formatBack(res[0]);
+      if (!back) throw { code: "invalid_json" };
+      b.value = back;
+      st.textContent = "Göz at, gerekirse düzelt, sonra kaydet.";
+    } catch (e) { st.textContent = aiErr(e); }
+    finally { btn.disabled = false; }
+  } }, "Otomatik doldur");
+  return h("div", { class: "airow" }, btn, st);
+}
+
+/* ---------- seslendirme (cihazın kendi sesi, Web Speech API) ---------- */
+const TTS_OK = (() => { try { return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined"; } catch (e) { return false; } })();
+function enVoices() {
+  if (!TTS_OK) return [];
+  try { return speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)); } catch (e) { return []; }
+}
+function pickVoice() {
+  const vs = enVoices();
+  if (!vs.length) return null;
+  const want = S.settings.ttsVoice;
+  return (want && vs.find(v => v.voiceURI === want)) ||
+    vs.find(v => /en[-_]US/i.test(v.lang) && /samantha|ava|allison|google us/i.test(v.name)) ||
+    vs.find(v => /en[-_]US/i.test(v.lang) && v.localService) ||
+    vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0];
+}
+function isEnglish(t) { return /[a-z]/i.test(t || "") && !/[çğıöşüÇĞİÖŞÜ]/.test(t || ""); }
+function cleanForSpeech(t) {
+  return String(t || "").split("\n")[0].replace(/\([^)]*\)/g, " ").replace(/^[•\-\s]+/, "").replace(/\s+/g, " ").trim();
+}
+function speak(text, opts = {}) {
+  if (!TTS_OK) return false;
+  const t = opts.raw ? String(text || "").trim() : cleanForSpeech(text);
+  if (!t) return false;
+  try {
+    // iOS: cancel() hemen ardından speak() gelirse yeni cümle sessizce düşebiliyor; sadece gerçekten konuşurken kes
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    const u = new SpeechSynthesisUtterance(t.slice(0, 500));
+    const v = opts.noVoice ? null : pickVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+    u.rate = opts.rate || S.settings.ttsRate || 0.9;
+    u.volume = 1;
+    TTS_DIAG.last = "gönderildi";
+    TTS_DIAG.voice = v ? `${v.name} (${v.lang})` : "varsayılan en-US";
+    u.onstart = () => { TTS_DIAG.last = "çaldı"; };
+    u.onerror = e => { TTS_DIAG.last = "hata: " + ((e && e.error) || "bilinmiyor"); };
+    speechSynthesis.speak(u);
+    return true;
+  } catch (e) { TTS_DIAG.last = "istisna: " + (e && e.message || e); return false; }
+}
+const TTS_DIAG = { last: "henüz denenmedi", voice: "" };
+// iOS ilk sesi ancak bir dokunuşun içinde başlatır: ilk dokunuşta sessiz bir cümleyle motoru "açıyoruz"
+let ttsUnlocked = false;
+function unlockTTS() {
+  if (ttsUnlocked || !TTS_OK) return;
+  ttsUnlocked = true;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+if (TTS_OK) {
+  document.addEventListener("touchend", unlockTTS, true);
+  document.addEventListener("click", unlockTTS, true);
+}
+const SPK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function spkBtn(getText, label = "Dinle") {
+  if (!TTS_OK) return null;
+  const b = h("button", { class: "spk", "aria-label": label, title: label, onclick: e => {
+    e.stopPropagation();
+    const t = typeof getText === "function" ? getText() : getText;
+    if (!speak(t)) toast("Seslendirilecek metin yok");
+  } });
+  b.innerHTML = SPK_SVG;
+  return b;
+}
+/* Kartta hangi metin seslendirilecek: İngilizce ön yüz, değilse (ters kart) arka yüzün ilk satırı */
+function speechTextFor(card, revealed) {
+  if (isEnglish(card.front)) return card.front;
+  if (revealed) { const b = cleanForSpeech(card.back); if (isEnglish(b)) return b; }
+  return "";
+}
+function autoSpeakStudy(card) {
+  if (!TTS_OK || !S.settings.ttsAuto || !card) return;
+  const key = card.id + ":" + (S.view.revealed ? 1 : 0);
+  if (S.view.spokenKey === key) return;
+  S.view.spokenKey = key;
+  const t = speechTextFor(card, S.view.revealed);
+  if (!t) return;
+  // Ön yüz İngilizceyse cevap açılınca tekrar okuma; ters kartta cevap açılınca oku
+  if (S.view.revealed && isEnglish(card.front)) return;
+  speak(t);
+}
+
+/* ---------- dialogs ---------- */
+function modal(title, content, buttons) {
+  return new Promise(res => {
+    const ov = h("div", { class: "overlay" });
+    const close = v => { ov.remove(); res(v); };
+    ov.addEventListener("click", e => { if (e.target === ov) close(null); });
+    const dlg = h("div", { class: "dialog", role: "dialog", "aria-modal": "true" },
+      h("h2", { text: title }), content,
+      h("div", { class: "actions stretch" }, buttons.map(b =>
+        h("button", { class: b.cls || "", onclick: () => close(typeof b.value === "function" ? b.value() : b.value) }, b.label))));
+    ov.append(dlg);
+    document.body.append(ov);
+    const f = dlg.querySelector("input,textarea");
+    if (f) setTimeout(() => f.focus(), 60);
+  });
+}
+function ask(title, msg, ok = "Tamam", danger = false) {
+  return modal(title, h("p", { class: "muted", text: msg }), [
+    { label: "Vazgeç", value: false },
+    { label: ok, value: true, cls: danger ? "danger" : "primary" }
+  ]);
+}
+function promptText(title, val = "", ok = "Kaydet") {
+  const inp = h("input", { type: "text", value: val, autocapitalize: "sentences" });
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); inp.closest(".dialog").querySelector("button.primary").click(); }
+  });
+  return modal(title, inp, [{ label: "Vazgeç", value: null }, { label: ok, value: () => inp.value.trim(), cls: "primary" }]);
+}
+
+/* ---------- navigation ---------- */
+function go(view) { S.view = view; render(); window.scrollTo(0, 0); }
+let refreshQueued = false;
+function refresh() {
+  if (refreshQueued) return;
+  refreshQueued = true;
+  requestAnimationFrame(() => {
+    refreshQueued = false;
+    const v = S.view.name;
+    if (["home", "deck", "settings-sync"].includes(v)) render();
+    else if (v === "study") {
+      if (!S.view.cardId || !S.cards.has(S.view.cardId)) { pickNext(); render(); }
+      else updateStudyCounts();
+    }
+    else if (v === "browse") renderBrowseList();
+    else updateModeBadge();
+  });
+}
+function modeInfo() {
+  if (S.mode === "cloud") {
+    if (S.cloudErr) return ["Bağlantı koptu", true];
+    if (S.cloudWarn) return ["Bulut bekleniyor", true];
+    return ["Bulut", false];
+  }
+  if (S.mode === "local") return ["Bu cihaz", false];
+  return ["...", false];
+}
+function modeBadge() {
+  const [t, warn] = modeInfo();
+  return h("span", { class: "mode" + (warn ? " warn" : ""), id: "modebadge",
+    title: S.mode === "cloud" ? "Veriler claude.ai hesabına kaydediliyor, cihazlar arası senkron" : "Veriler yalnızca bu tarayıcıda" }, t);
+}
+function updateModeBadge() {
+  const b = document.getElementById("modebadge");
+  if (!b) return;
+  const [t, warn] = modeInfo();
+  b.textContent = t; b.className = "mode" + (warn ? " warn" : "");
+}
+function bar(title, opts = {}) {
+  return h("header", { class: "bar" },
+    opts.back ? h("button", { class: "ghost back", "aria-label": "Geri", onclick: opts.back }, "‹") : null,
+    h("h1", { text: title }),
+    opts.right || null,
+    modeBadge());
+}
+function countsEl(c) {
+  const sp = (n, cls) => h("span", { class: n ? cls : "c-zero" }, String(n));
+  return h("div", { class: "counts" }, sp(c.new, "c-new"), sp(c.lrn, "c-lrn"), sp(c.due, "c-due"));
+}
+function deckSelect(selected) {
+  const decks = sortedDecks();
+  return h("select", {}, decks.map(d => h("option", { value: d.id, selected: d.id === selected ? true : null }, d.name)));
+}
+function sortedDecks() { return [...S.decks.values()].sort((a, b) => a.name.localeCompare(b.name, "tr")); }
+function defaultDeck(id) {
+  if (id && S.decks.has(id)) return id;
+  if (S.lastDeck && S.decks.has(S.lastDeck)) return S.lastDeck;
+  const d = sortedDecks()[0];
+  return d ? d.id : null;
+}
+
+/* ---------- views ---------- */
+function render() {
+  const v = S.view.name;
+  if (v === "home") return viewHome();
+  if (v === "deck") return viewDeck();
+  if (v === "study") return viewStudy();
+  if (v === "add") return viewAdd();
+  if (v === "edit") return viewEdit();
+  if (v === "browse") return viewBrowse();
+  if (v === "import") return viewImport();
+  if (v === "settings") return viewSettings();
+  return viewHome();
+}
+function banners() {
+  const out = [];
+  if (S.mode === "cloud" && S.cloudErr) out.push(h("div", { class: "banner" }, "Bulut bağlantısı kesildi. Son değişiklikler kaydedilmemiş olabilir; sayfayı kapatıp yeniden aç."));
+  else if (S.mode === "cloud" && S.cloudWarn) out.push(h("div", { class: "banner" }, "Bulut verisine henüz ulaşılamadı. Gösterilenler güncel olmayabilir."));
+  return out;
+}
+
+function viewHome() {
+  const decks = sortedDecks();
+  const els = [bar("Tekrar", { right: h("button", { class: "ghost", onclick: () => go({ name: "settings" }) }, "Ayarlar") }), banners()];
+  if (S.loading) els.push(h("div", { class: "empty" }, "Yükleniyor..."));
+  else if (!decks.length) {
+    els.push(h("div", { class: "panel empty" },
+      h("p", {}, "Henüz deste yok."),
+      h("p", { class: "small" }, "Bir deste oluştur, kartları tek tek ekle ya da bir kelime listesini toplu içe aktar."),
+      h("div", { class: "actions", style: "justify-content:center" }, h("button", { class: "primary", onclick: newDeck }, "İlk desteni oluştur"))));
+  } else {
+    let tn = 0, tl = 0, td = 0;
+    const rows = decks.map(d => {
+      const c = deckCounts(d.id); tn += c.new; tl += c.lrn; td += c.due;
+      return h("div", { class: "row", onclick: () => go({ name: "deck", deckId: d.id }) }, h("div", { class: "name", text: d.name }), countsEl(c));
+    });
+    els.push(h("div", { class: "row", style: "cursor:default;padding:4px 16px" },
+      h("div", { class: "name muted small", style: "font-weight:400" }, "Deste"),
+      h("div", { class: "counts small" }, h("span", { class: "c-new" }, "Yeni"), h("span", { class: "c-lrn" }, "Öğr."), h("span", { class: "c-due" }, "Tekrar"))));
+    els.push(h("div", { class: "list" }, rows));
+    const left = tn + tl + td;
+    els.push(h("p", { class: "muted small", style: "text-align:center;margin-top:10px" },
+      left ? `Bugün kalan: ${left} kart` : "Bugün için tüm desteler bitti."));
+  }
+  els.push(h("div", { class: "actions stretch" },
+    h("button", { onclick: newDeck }, "Yeni deste"),
+    h("button", { onclick: () => decks.length ? go({ name: "add" }) : newDeck() }, "Kart ekle"),
+    h("button", { onclick: () => go({ name: "browse" }) }, "Kartlar")));
+  mount(els);
+}
+
+function viewDeck() {
+  const d = S.decks.get(S.view.deckId);
+  if (!d) return go({ name: "home" });
+  S.lastDeck = d.id;
+  const c = deckCounts(d.id);
+  const any = c.new + c.lrn + c.due > 0;
+  const emptyBacks = [...S.cards.values()].filter(x => x.deck === d.id && !(x.back || "").trim() && !fillQueue.has(x.id));
+  const els = [bar(d.name, { back: () => go({ name: "home" }) }), banners()];
+  els.push(h("div", { class: "panel" },
+    h("div", { class: "stats" },
+      h("div", {}, h("div", { class: "n c-new" }, String(c.new)), h("div", { class: "l" }, "Yeni")),
+      h("div", {}, h("div", { class: "n c-lrn" }, String(c.lrn)), h("div", { class: "l" }, "Öğreniliyor")),
+      h("div", {}, h("div", { class: "n c-due" }, String(c.due)), h("div", { class: "l" }, "Tekrar"))),
+    h("p", { class: "muted small", style: "text-align:center;margin-top:10px" },
+      `Toplam ${c.total} kart, ${c.newTotal} tanesi hiç çalışılmadı.`),
+    h("button", { class: "primary big", style: "margin-top:12px", disabled: !any, onclick: () => startStudy(d.id) }, any ? "Çalış" : "Bugünlük bitti"),
+    (!any && c.nwLeft > 0) ? h("button", { class: "big", style: "margin-top:8px", onclick: () => {
+      S.extraNew[d.id] = (S.extraNew[d.id] || 0) + 10; render();
+    } }, "Bugün 10 yeni kart daha") : null));
+  els.push(h("div", { class: "list" },
+    [["Kart ekle", () => go({ name: "add", deckId: d.id })],
+     ["Toplu içe aktar", () => go({ name: "import", deckId: d.id })],
+     ["Kartları gör", () => go({ name: "browse", deckId: d.id })],
+     ...(S.sample && emptyBacks.length ? [[`Boş arka yüzleri otomatik doldur (${emptyBacks.length})`, async () => {
+       const n = emptyBacks.length;
+       if (!(await ask("Otomatik doldur", `${n} kartın arka yüzü Claude ile doldurulacak (yaklaşık ${Math.ceil(n / 10)} istek, Claude kullanımından düşer). Sonuçları çalışırken kontrol et; yanlış görürsen düzenle.`, "Başlat"))) return;
+       queueFill(emptyBacks.map(c => c.id));
+       toast("Başladı, bu ekranı kapatmadan bekle");
+     }]] : []),
+     ["Yeniden adlandır", () => renameDeck(d)],
+     ["Desteyi sil", () => deleteDeck(d), "danger"]
+    ].map(([t, fn, cls]) => h("div", { class: "row", onclick: fn }, h("div", { class: "name " + (cls ? "c-lrn" : ""), style: "font-weight:500", text: t }), h("span", { class: "muted" }, "›")))));
+  mount(els);
+}
+
+async function newDeck() {
+  const name = await promptText("Yeni deste", "", "Oluştur");
+  if (!name) return;
+  const d = { id: uid("d"), kind: "deck", name, created: Date.now() };
+  put(d).catch(() => {});
+  go({ name: "deck", deckId: d.id });
+}
+async function renameDeck(d) {
+  const name = await promptText("Desteyi yeniden adlandır", d.name);
+  if (!name || name === d.name) return;
+  put({ ...d, name }).catch(() => {});
+  render();
+}
+async function deleteDeck(d) {
+  const ids = [...S.cards.values()].filter(c => c.deck === d.id).map(c => c.id);
+  const ok = await ask("Desteyi sil", `"${d.name}" ve içindeki ${ids.length} kart kalıcı olarak silinecek. Önce Ayarlar'dan yedek almak isteyebilirsin.`, "Sil", true);
+  if (!ok) return;
+  go({ name: "home" });
+  if (ids.length) toast("Siliniyor...");
+  const r = await bulk(ids, del, null);
+  await del(d.id, true).catch(() => {});
+  toast(r.fail ? `${r.fail} kart silinemedi` : "Deste silindi");
+  refresh();
+}
+
+/* ----- study ----- */
+function startStudy(deckId) {
+  S.view = { name: "study", deckId, cardId: null, revealed: false };
+  S.undo = null;
+  pickNext();
+  render();
+  window.scrollTo(0, 0);
+}
+let waitTimer = null;
+function pickNext() {
+  clearTimeout(waitTimer);
+  const r = nextCard(S.view.deckId);
+  S.view.cardId = r.card ? r.card.id : null;
+  S.view.wait = r.wait || null;
+  S.view.revealed = false;
+  if (r.wait) {
+    waitTimer = setTimeout(() => { if (S.view.name === "study" && !S.view.cardId) { pickNext(); render(); } }, Math.max(1000, r.wait - Date.now() - LEARN_AHEAD + 500));
+  }
+}
+function studyCountsEl() {
+  const q = collect(S.view.deckId, Date.now());
+  const card = S.cards.get(S.view.cardId);
+  const k = card ? cardKind(card) : null;
+  const sp = (n, cls, kind) => h("span", { class: (n ? cls : "c-zero") + (k === kind ? " cur" : "") }, String(n));
+  return h("div", { class: "studycounts", id: "studycounts" }, sp(q.newAvail, "c-new", "new"), sp(q.lrn.length, "c-lrn", "lrn"), sp(q.rev.length, "c-due", "due"));
+}
+function updateStudyCounts() {
+  const el = document.getElementById("studycounts");
+  if (el) el.replaceWith(studyCountsEl());
+  updateModeBadge();
+}
+function viewStudy() {
+  const d = S.decks.get(S.view.deckId);
+  if (!d) return go({ name: "home" });
+  const back = () => go({ name: "deck", deckId: d.id });
+  const card = S.view.cardId ? S.cards.get(S.view.cardId) : null;
+  if (!card) {
+    const els = [bar(d.name, { back }), banners()];
+    const p = h("div", { class: "panel empty" },
+      h("p", { style: "font-size:18px;color:var(--text)" }, "Bu deste için şimdilik bitti."),
+      S.view.wait ? h("p", {}, `Sıradaki öğrenme kartı ${fmtIvl(S.view.wait - Date.now())} sonra hazır olacak. Bu ekran açık kalırsa kendiliğinden gelir.`) : h("p", {}, "Yarın yeni tekrarlar gelecek."),
+      h("div", { class: "actions", style: "justify-content:center" },
+        S.undo ? h("button", { onclick: undo }, "Son cevabı geri al") : null,
+        h("button", { class: "primary", onclick: back }, "Desteye dön")));
+    return mount([els, p]);
+  }
+  const canSpeak = !!speechTextFor(card, S.view.revealed);
+  const front = h("div", { class: "fronthead" }, h("div", { class: "front", text: card.front }),
+    canSpeak ? spkBtn(() => speechTextFor(card, S.view.revealed), "Telaffuzu dinle") : null);
+  const cardEl = h("div", { class: "card", onclick: () => { if (!S.view.revealed) reveal(); } }, front);
+  if (S.view.revealed) {
+    const bt = card.back || "";
+    const long = bt.includes("\n") || bt.length > 70;
+    let backEl;
+    if (long) {
+      const i = bt.indexOf("\n");
+      const first = i < 0 ? bt : bt.slice(0, i), rest = i < 0 ? "" : bt.slice(i + 1).replace(/^\n+/, "");
+      const restEls = rest ? rest.split("\n").map(line => {
+        if (!line.trim()) return h("div", { class: "gap" });
+        if (TTS_OK && line.startsWith("• ") && isEnglish(line)) {
+          return h("div", { class: "ex", title: "Cümleyi dinle", onclick: e => { e.stopPropagation(); speak(line.slice(2), { raw: true }); } },
+            line, h("span", { class: "s" }, "dinle"));
+        }
+        return h("div", { text: line });
+      }) : [];
+      backEl = h("div", { class: "back long" }, h("div", { class: "main", text: first }), restEls);
+    } else backEl = h("div", { class: "back", text: bt });
+    cardEl.append(h("hr"), backEl);
+  }
+  let bottom;
+  if (!S.view.revealed) {
+    bottom = h("button", { class: "primary big", style: "margin-top:12px", onclick: reveal }, "Cevabı göster");
+  } else {
+    const now = Date.now();
+    const labels = [[1, "Tekrar", "again"], [2, "Zor", "hard"], [3, "İyi", "good"], [4, "Kolay", "easy"]];
+    bottom = h("div", { class: "answer" }, labels.map(([r, t, cls]) => {
+      const p = schedule(card, r, now, true);
+      return h("button", { class: cls, onclick: () => answer(r) }, h("span", { class: "ivl" }, fmtIvl(p.due - now)), t);
+    }));
+  }
+  const tools = h("div", { class: "tools" },
+    h("button", { class: "ghost", disabled: !S.undo, onclick: undo }, "Geri al"),
+    h("button", { class: "ghost", onclick: buryCard }, "Bugün atla"),
+    h("button", { class: "ghost", onclick: () => go({ name: "edit", cardId: card.id, ret: { name: "study", deckId: d.id, cardId: card.id, revealed: S.view.revealed } }) }, "Düzenle"));
+  mount([bar(d.name, { back }), banners(), h("div", { class: "study" }, studyCountsEl(), cardEl, bottom, tools)]);
+  autoSpeakStudy(card);
+}
+function reveal() { S.view.revealed = true; render(); }
+function answer(r) {
+  const card = S.cards.get(S.view.cardId);
+  if (!card) return;
+  S.undo = { prev: card };
+  put(schedule(card, r, Date.now(), false)).catch(() => {});
+  pickNext();
+  render();
+}
+function undo() {
+  if (!S.undo) return;
+  const prev = S.undo.prev;
+  S.undo = null;
+  put(prev).catch(() => {});
+  S.view.cardId = prev.id; S.view.revealed = false; S.view.wait = null; S.view.spokenKey = null;
+  render();
+}
+function buryCard() {
+  const card = S.cards.get(S.view.cardId);
+  if (!card) return;
+  S.undo = { prev: card };
+  put({ ...card, buried: dayIndex(Date.now()) }).catch(() => {});
+  pickNext();
+  render();
+}
+document.addEventListener("keydown", e => {
+  if (S.view.name !== "study" || document.querySelector(".overlay")) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement && document.activeElement.tagName)) return;
+  if (!S.view.cardId) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); S.view.revealed ? answer(3) : reveal(); }
+  else if (S.view.revealed && ["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); answer(+e.key); }
+  else if (e.key === "z" && S.undo) { e.preventDefault(); undo(); }
+  else if (e.key === "r") {
+    const c = S.cards.get(S.view.cardId);
+    if (c) { e.preventDefault(); speak(speechTextFor(c, S.view.revealed)); }
+  }
+});
+
+/* ----- add / edit ----- */
+function newCardObj(deck, front, back, offset = 0) {
+  return { id: uid("c"), kind: "card", deck, front, back, state: "new", due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0, step: 0, created: Date.now() + offset };
+}
+function viewAdd() {
+  const deckId = defaultDeck(S.view.deckId);
+  if (!deckId) return go({ name: "home" });
+  const back = () => S.view.deckId ? go({ name: "deck", deckId: S.view.deckId }) : go({ name: "home" });
+  const sel = deckSelect(deckId);
+  const f = h("textarea", { placeholder: "Ön yüz (soru, kelime)", autocapitalize: "off", rows: 3 });
+  const b = h("textarea", { placeholder: "Arka yüz (cevap, anlam)", autocapitalize: "off", rows: 3 });
+  const rev = h("input", { type: "checkbox", checked: !!S.addReverse });
+  const status = h("p", { class: "muted small" }, S.addedCount ? `Bu oturumda ${S.addedCount} kart eklendi.` : "");
+  const add = () => {
+    const front = f.value.trim(), backTxt = b.value.trim();
+    if (!front) { toast("Ön yüz boş olamaz"); f.focus(); return; }
+    S.lastDeck = sel.value; S.addReverse = rev.checked;
+    const nc = newCardObj(sel.value, front, backTxt);
+    put(nc).catch(() => {});
+    if (!backTxt && auto && auto.checked) queueFill([nc.id]);
+    let n = 1;
+    if (rev.checked && backTxt) { put(newCardObj(sel.value, backTxt, front, 1)).catch(() => {}); n++; }
+    S.addedCount = (S.addedCount || 0) + n;
+    f.value = ""; b.value = "";
+    status.textContent = `Bu oturumda ${S.addedCount} kart eklendi.`;
+    toast(n > 1 ? "2 kart eklendi" : (!backTxt && auto && auto.checked) ? "Eklendi, arka yüz dolduruluyor" : "Eklendi");
+    f.focus();
+  };
+  const auto = S.sample ? h("input", { type: "checkbox", checked: !!S.settings.aiAutoFill, onchange: e => {
+    put({ ...S.settings, aiAutoFill: e.target.checked }).catch(() => {});
+  } }) : null;
+  [f, b].forEach(t => t.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); add(); } }));
+  mount([bar("Kart ekle", { back }),
+    h("div", { class: "panel" },
+      h("label", {}, "Deste"), sel,
+      h("div", { class: "fieldhead" }, h("label", {}, "Ön yüz"), spkBtn(() => f.value, "Ön yüzü dinle")), f,
+      h("label", {}, "Arka yüz"), b,
+      aiRow(f, b),
+      auto ? h("label", { class: "check" }, auto, "Arka yüzü boş bırakırsam arka planda otomatik doldur") : null,
+      h("label", { class: "check" }, rev, "Ters kartı da oluştur (arka yüzden ön yüze)"),
+      h("button", { class: "primary big", onclick: add }, "Ekle"),
+      status)]);
+  setTimeout(() => f.focus(), 50);
+}
+function cardStatus(c) {
+  if (c.state === "new") return "Yeni";
+  if (c.state !== "review") return "Öğreniliyor";
+  const days = dayIndex(c.due) - dayIndex(Date.now());
+  return days <= 0 ? "Bugün" : days + " g sonra";
+}
+function viewEdit() {
+  const c = S.cards.get(S.view.cardId);
+  const ret = S.view.ret;
+  const back = () => ret ? (S.view = ret, ret.name === "study" && !S.cards.has(ret.cardId) ? pickNext() : null, render()) : go({ name: "browse", deckId: S.view.browseDeck });
+  if (!c) { toast("Kart bulunamadı"); return back(); }
+  const sel = deckSelect(c.deck);
+  const f = h("textarea", { value: c.front, rows: 3, autocapitalize: "off" });
+  const b = h("textarea", { value: c.back || "", rows: 3, autocapitalize: "off" });
+  const save = () => {
+    const front = f.value.trim();
+    if (!front) { toast("Ön yüz boş olamaz"); return; }
+    put({ ...c, front, back: b.value.trim(), deck: sel.value }).catch(() => {});
+    toast("Kaydedildi");
+    if (ret && ret.name === "study" && sel.value !== ret.deckId) { S.view = ret; pickNext(); render(); return; }
+    back();
+  };
+  const info = c.state === "new" ? "Henüz çalışılmadı." :
+    `Durum: ${cardStatus(c)} · Aralık: ${c.ivl || 0} g · Kolaylık: %${Math.round((c.ease || 2.5) * 100)} · Tekrar: ${c.reps || 0} · Unutma: ${c.lapses || 0}`;
+  mount([bar("Kartı düzenle", { back }),
+    h("div", { class: "panel" },
+      h("label", {}, "Deste"), sel,
+      h("div", { class: "fieldhead" }, h("label", {}, "Ön yüz"), spkBtn(() => f.value, "Ön yüzü dinle")), f,
+      h("label", {}, "Arka yüz"), b,
+      aiRow(f, b),
+      h("p", { class: "muted small", style: "margin-top:10px" }, info),
+      h("div", { class: "actions stretch" }, h("button", { onclick: back }, "Vazgeç"), h("button", { class: "primary", onclick: save }, "Kaydet"))),
+    h("div", { class: "actions stretch" },
+      h("button", { disabled: c.state === "new", onclick: async () => {
+        if (!(await ask("Kartı sıfırla", "Kartın çalışma geçmişi silinip yeni kart olarak sıraya alınacak.", "Sıfırla"))) return;
+        put({ ...newCardObj(c.deck, c.front, c.back), id: c.id, created: c.created }).catch(() => {});
+        toast("Kart sıfırlandı"); back();
+      } }, "Yeni karta çevir"),
+      h("button", { class: "danger", onclick: async () => {
+        if (!(await ask("Kartı sil", "Bu kart kalıcı olarak silinecek.", "Sil", true))) return;
+        del(c.id).catch(() => {});
+        if (S.undo && S.undo.prev.id === c.id) S.undo = null;
+        toast("Silindi");
+        if (ret && ret.name === "study") { S.view = ret; pickNext(); render(); } else back();
+      } }, "Sil"))]);
+}
+
+/* ----- browse ----- */
+function viewBrowse() {
+  const deckId = S.view.deckId || "";
+  const back = () => deckId ? go({ name: "deck", deckId }) : go({ name: "home" });
+  const q = h("input", { type: "search", placeholder: "Ara...", value: S.view.q || "", autocapitalize: "off" });
+  const sel = h("select", {}, h("option", { value: "" }, "Tüm desteler"), sortedDecks().map(d => h("option", { value: d.id, selected: d.id === deckId ? true : null }, d.name)));
+  q.addEventListener("input", () => { S.view.q = q.value; renderBrowseList(); });
+  sel.addEventListener("change", () => { S.view.deckId = sel.value; renderBrowseList(); });
+  mount([bar("Kartlar", { back }),
+    h("div", { class: "grid2", style: "margin-bottom:12px" }, q, sel),
+    h("div", { id: "browselist" })]);
+  renderBrowseList();
+}
+function renderBrowseList() {
+  const box = document.getElementById("browselist");
+  if (!box) return;
+  updateModeBadge();
+  const deckId = S.view.deckId || "";
+  const q = lower(S.view.q || "").trim();
+  let list = [...S.cards.values()].filter(c => (!deckId || c.deck === deckId) && (!q || lower(c.front).includes(q) || lower(c.back).includes(q)));
+  list.sort((a, b) => (b.created || 0) - (a.created || 0));
+  const total = list.length;
+  list = list.slice(0, 300);
+  if (!total) { box.replaceChildren(h("div", { class: "panel empty" }, q ? "Eşleşen kart yok." : "Bu destede kart yok.")); return; }
+  box.replaceChildren(
+    h("p", { class: "muted small" }, total > 300 ? `${total} kart, ilk 300 gösteriliyor. Daraltmak için ara.` : `${total} kart`),
+    h("div", { class: "list" }, list.map(c => h("div", { class: "brow", onclick: () => go({ name: "edit", cardId: c.id, browseDeck: S.view.deckId }) },
+      h("div", { class: "t" }, h("div", { class: "f", text: c.front }), h("div", { class: "b", text: c.back || " " })),
+      h("span", { class: "badge" }, cardStatus(c))))));
+}
+
+/* ----- import ----- */
+function parseLines(text, sepChoice) {
+  const out = [];
+  for (let line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    let sep = sepChoice;
+    if (sep === "auto") sep = line.includes("\t") ? "\t" : line.includes(";") ? ";" : line.includes(" - ") ? " - " : line.includes("=") ? "=" : line.includes(",") ? "," : null;
+    let front, back;
+    if (!sep || !line.includes(sep)) { front = line; back = ""; }
+    else { const i = line.indexOf(sep); front = line.slice(0, i); back = line.slice(i + sep.length); }
+    const unq = s => { s = s.trim(); if (s.length > 1 && s.startsWith('"') && s.endsWith('"')) s = s.slice(1, -1).replace(/""/g, '"'); return s.trim(); };
+    front = unq(front); back = unq(back);
+    if (front) out.push([front, back]);
+  }
+  return out;
+}
+function viewImport() {
+  const deckId = defaultDeck(S.view.deckId);
+  if (!deckId) return go({ name: "home" });
+  const back = () => go({ name: "deck", deckId: S.view.deckId || deckId });
+  const sel = deckSelect(deckId);
+  const ta = h("textarea", { rows: 8, autocapitalize: "off", placeholder: "Her satıra bir kart:\nabandon;terk etmek\nacquire;edinmek, kazanmak\nadequate - yeterli" });
+  const file = h("input", { type: "file", accept: ".txt,.csv,.tsv,text/plain,text/csv" });
+  const sep = h("select", {}, [["auto", "Otomatik"], ["\t", "Tab"], [";", "Noktalı virgül ;"], [",", "Virgül ,"], [" - ", "Tire  -  "], ["=", "Eşittir ="]].map(([v, t]) => h("option", { value: v }, t)));
+  const rev = h("input", { type: "checkbox" });
+  const dedupe = h("input", { type: "checkbox", checked: true });
+  const aiFill = S.sample ? h("input", { type: "checkbox", checked: true }) : null;
+  const preview = h("p", { class: "muted small" }, "");
+  const prog = h("div", { class: "progress", style: "display:none" }, h("div"));
+  const btn = h("button", { class: "primary big", style: "margin-top:12px" }, "İçe aktar");
+  const upd = () => {
+    const rows = parseLines(ta.value, sep.value);
+    const noBack = rows.filter(r => !r[1]).length;
+    preview.textContent = rows.length ? `${rows.length} satır bulundu. İlk kart: "${rows[0][0]}" → "${rows[0][1]}"` + (noBack ? ` · ${noBack} satırda ayraç bulunamadı (arka yüz boş kalacak).` : "") : "";
+  };
+  ta.addEventListener("input", upd); sep.addEventListener("change", upd);
+  file.addEventListener("change", async () => {
+    const fl = file.files && file.files[0];
+    if (!fl) return;
+    try { ta.value = await fl.text(); upd(); } catch (e) { toast("Dosya okunamadı"); }
+  });
+  btn.addEventListener("click", async () => {
+    const rows = parseLines(ta.value, sep.value);
+    if (!rows.length) { toast("İçe aktarılacak satır yok"); return; }
+    const target = sel.value;
+    const existing = new Set([...S.cards.values()].filter(c => c.deck === target).map(c => lower(c.front)));
+    const objs = [];
+    let skipped = 0, i = 0;
+    for (const [fr, bk] of rows) {
+      if (dedupe.checked && existing.has(lower(fr))) { skipped++; continue; }
+      existing.add(lower(fr));
+      objs.push(newCardObj(target, fr, bk, i++));
+      if (rev.checked && bk) objs.push(newCardObj(target, bk, fr, i++));
+    }
+    if (!objs.length) { toast("Hepsi zaten destede var"); return; }
+    btn.disabled = true; prog.style.display = "";
+    const bar = prog.firstChild;
+    const r = await bulk(objs, put, (d, n) => { bar.style.width = (100 * d / n) + "%"; btn.textContent = `Aktarılıyor ${d}/${n}`; });
+    S.lastDeck = target;
+    if (aiFill && aiFill.checked) {
+      const emptyIds = objs.filter(o => !o.back).map(o => o.id);
+      if (emptyIds.length) queueFill(emptyIds);
+    }
+    toast(`${r.ok} kart eklendi` + (skipped ? `, zaten olan ${skipped} kart atlandı` : "") + (r.fail ? `, ${r.fail} başarısız` : ""));
+    if (r.err && r.err.code === "quota_exceeded") toast(errMsg(r.err));
+    go({ name: "deck", deckId: target });
+  });
+  mount([bar("Toplu içe aktar", { back }),
+    h("div", { class: "panel" },
+      h("label", {}, "Hedef deste"), sel,
+      h("label", {}, "Metni yapıştır"), ta,
+      h("label", {}, "veya dosya seç (.txt, .csv, Anki'den düz metin dışa aktarımı)"), file,
+      h("label", {}, "Ayraç"), sep,
+      h("label", { class: "check" }, rev, "Her satır için ters kart da oluştur"),
+      h("label", { class: "check" }, dedupe, "Destede zaten olan ön yüzleri atla"),
+      aiFill ? h("label", { class: "check" }, aiFill, "Arka yüzü boş olanları otomatik doldur (sadece kelime listesi de yapıştırabilirsin)") : null,
+      preview, btn, prog)]);
+}
+
+/* ----- settings ----- */
+function viewSettings() {
+  const s = S.settings;
+  const num = (v, min, max) => h("input", { type: "number", inputmode: "numeric", min, max, value: String(v) });
+  const npd = num(s.newPerDay, 0, 9999);
+  const ls = h("input", { type: "text", value: s.learnSteps.join(" "), inputmode: "decimal" });
+  const rs = h("input", { type: "text", value: s.relearnSteps.join(" "), inputmode: "decimal" });
+  const gi = num(s.gradIvl, 1, 365), ei = num(s.easyIvl, 1, 365), ds = num(s.dayStartHour, 0, 23);
+  const ctx = h("textarea", { rows: 2, value: s.aiContext || DEFAULTS.aiContext });
+  let speechPanel = null;
+  if (TTS_OK) {
+    const autoCb = h("input", { type: "checkbox", checked: s.ttsAuto !== false });
+    const rateSel = h("select", {}, [0.7, 0.8, 0.9, 1, 1.1, 1.2].map(r => h("option", { value: String(r), selected: Math.abs((s.ttsRate || 0.9) - r) < 0.01 ? true : null }, r === 1 ? "Normal" : "x" + String(r).replace(".", ","))));
+    const voiceSel = h("select", {});
+    const fillVoices = () => {
+      const vs = enVoices();
+      const cur = pickVoice();
+      voiceSel.replaceChildren(...(vs.length ? vs.map(v => h("option", { value: v.voiceURI, selected: cur && cur.voiceURI === v.voiceURI ? true : null }, `${v.name} (${v.lang})`))
+        : [h("option", { value: "" }, "Varsayılan İngilizce ses")]));
+    };
+    fillVoices();
+    try { speechSynthesis.addEventListener("voiceschanged", fillVoices); } catch (e) {}
+    const saveSpeech = () => put({ ...S.settings, ttsAuto: autoCb.checked, ttsRate: parseFloat(rateSel.value) || 0.9, ttsVoice: voiceSel.value || "" }).catch(() => {});
+    [autoCb, rateSel, voiceSel].forEach(el => el.addEventListener("change", saveSpeech));
+    speechPanel = h("div", { class: "panel" },
+      h("h3", {}, "Ses"),
+      h("label", { class: "check" }, autoCb, "Kart açılınca İngilizce kelimeyi otomatik seslendir"),
+      h("div", { class: "grid2" },
+        h("div", {}, h("label", {}, "Ses"), voiceSel),
+        h("div", {}, h("label", {}, "Hız"), rateSel)),
+      h("div", { class: "actions" }, h("button", { onclick: () => speak("The committee decided to abandon the project.", { raw: true, rate: parseFloat(rateSel.value) }) }, "Sesi dene")),
+      h("p", { class: "muted small" }, "Ses telefonun kendi seslendirme motorundan gelir, internet ve depolama gerektirmez. iPhone'da ses gelmiyorsa sessiz mod düğmesini ve medya sesini kontrol et. Daha doğal sesler için: Ayarlar > Erişilebilirlik > Seslendirilen İçerik > Sesler > İngilizce'den 'Gelişmiş' bir ses indir."));
+  }
+  const parseSteps = t => t.split(/[\s,]+/).map(Number).filter(n => isFinite(n) && n > 0);
+  const save = () => {
+    const L = parseSteps(ls.value), R = parseSteps(rs.value);
+    if (!L.length || !R.length) { toast("Adımlar en az bir sayı içermeli (dakika)"); return; }
+    const o = { ...S.settings, id: "settings", kind: "settings",
+      newPerDay: Math.max(0, parseInt(npd.value, 10) || 0), learnSteps: L, relearnSteps: R,
+      gradIvl: Math.max(1, parseInt(gi.value, 10) || 1), easyIvl: Math.max(1, parseInt(ei.value, 10) || 4),
+      dayStartHour: Math.min(23, Math.max(0, parseInt(ds.value, 10) || 0)),
+      aiContext: ctx.value.trim().slice(0, 300) || DEFAULTS.aiContext };
+    put(o).catch(() => {});
+    toast("Ayarlar kaydedildi");
+  };
+  const backupJson = () => JSON.stringify({ app: "tekrar", version: 1, exportedAt: new Date().toISOString(), decks: [...S.decks.values()], cards: [...S.cards.values()], settings: S.settings });
+  const copyBtn = h("button", { onclick: async () => {
+    const txt = backupJson();
+    try { await navigator.clipboard.writeText(txt); toast("Yedek panoya kopyalandı"); }
+    catch (e) {
+      const t = h("textarea", { rows: 6, value: txt, readonly: true });
+      modal("Yedeği elle kopyala", [h("p", { class: "muted small" }, "Metni seçip kopyala ve Notlar gibi bir yere kaydet."), t], [{ label: "Kapat", value: null, cls: "primary" }]);
+      setTimeout(() => t.select(), 80);
+    }
+  } }, "Yedeği kopyala");
+  const dlBtn = h("button", { style: S.downloads ? "" : "display:none", onclick: async () => {
+    try {
+      const d = new Date().toISOString().slice(0, 10);
+      await S.downloads.save({ filename: `tekrar-yedek-${d}.json`, data: backupJson() });
+      toast("Yedek kaydedildi");
+    } catch (e) { if (!e || e.code !== "declined") toast("İndirilemedi" + (e && e.code ? " (" + e.code + ")" : "")); }
+  } }, "Yedeği indir");
+  const rfile = h("input", { type: "file", accept: ".json,application/json" });
+  const restoreBtn = h("button", { onclick: async () => {
+    const fl = rfile.files && rfile.files[0];
+    if (!fl) { toast("Önce bir yedek dosyası seç"); return; }
+    let data;
+    try { data = JSON.parse(await fl.text()); } catch (e) { toast("Dosya okunamadı veya geçerli JSON değil"); return; }
+    if (!data || data.app !== "tekrar" || !Array.isArray(data.cards)) { toast("Bu bir Tekrar yedeği değil"); return; }
+    const objs = [...(data.decks || []), ...data.cards].filter(o => o && o.id && (o.kind === "deck" || o.kind === "card"));
+    if (data.settings) objs.push({ ...data.settings, id: "settings", kind: "settings" });
+    if (!(await ask("Yedeği geri yükle", `${(data.decks || []).length} deste ve ${data.cards.length} kart yüklenecek. Aynı kimlikli kartların üzerine yazılır, diğerleri korunur.`, "Yükle"))) return;
+    restoreBtn.disabled = true;
+    const r = await bulk(objs, put, (d, n) => { restoreBtn.textContent = `Yükleniyor ${d}/${n}`; });
+    toast(`${r.ok} kayıt yüklendi` + (r.fail ? `, ${r.fail} başarısız` : ""));
+    go({ name: "home" });
+  } }, "Geri yükle");
+
+  const local = S.mode === "cloud" ? lsRead() : null;
+  const localCount = local && Array.isArray(local.cards) ? local.cards.length : 0;
+  const migrateBtn = localCount ? h("button", { onclick: async () => {
+    if (!(await ask("Buluta aktar", `Bu tarayıcıda yerel olarak kayıtlı ${localCount} kart buluta kopyalanacak.`, "Aktar"))) return;
+    migrateBtn.disabled = true;
+    const objs = [...(local.decks || []), ...local.cards];
+    const r = await bulk(objs, put, (d, n) => { migrateBtn.textContent = `Aktarılıyor ${d}/${n}`; });
+    if (!r.fail) { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
+    toast(`${r.ok} kayıt aktarıldı` + (r.fail ? `, ${r.fail} başarısız` : ""));
+    go({ name: "home" });
+  } }, `Bu cihazdaki ${localCount} kartı buluta aktar`) : null;
+
+  mount([bar("Ayarlar", { back: () => go({ name: "home" }) }),
+    h("div", { class: "panel" },
+      h("h3", {}, "Çalışma"),
+      h("div", { class: "grid2" },
+        h("div", {}, h("label", {}, "Günlük yeni kart"), npd),
+        h("div", {}, h("label", {}, "Gün başlangıcı (saat)"), ds),
+        h("div", {}, h("label", {}, "Öğrenme adımları (dk)"), ls),
+        h("div", {}, h("label", {}, "Yeniden öğrenme (dk)"), rs),
+        h("div", {}, h("label", {}, "Mezuniyet aralığı (gün)"), gi),
+        h("div", {}, h("label", {}, "Kolay aralığı (gün)"), ei)),
+      h("label", {}, "Otomatik doldurma için kendini tanıt (seviye, hedef sınav, alan)"), ctx,
+      h("p", { class: "muted small" }, "Örnek: \"B1 seviyesinde, YDS'ye hazırlanıyorum, akademik okuma ağırlıklı\". Örnek cümleler ve kullanım notları buna göre seçilir."),
+      h("button", { class: "primary big", style: "margin-top:14px", onclick: save }, "Kaydet")),
+    speechPanel,
+    h("div", { class: "panel" },
+      h("h3", {}, "Senkron"),
+      h("p", { class: "muted small" }, S.mode === "cloud"
+        ? "Veriler claude.ai hesabına kaydediliyor. Bu sayfayı telefonda ve bilgisayarda aynı hesapla açtığında aynı kartları görürsün."
+        : "Bulut erişimi yok, veriler yalnızca bu tarayıcıda. Cihazlar arası senkron için sayfayı claude.ai'de oturum açıkken aç. Tarayıcı verisi silinirse kartlar gider: düzenli yedek al."),
+      migrateBtn),
+    h("div", { class: "panel" },
+      h("h3", {}, "Yedek"),
+      h("p", { class: "muted small" }, `${S.decks.size} deste, ${S.cards.size} kart.`),
+      h("div", { class: "actions stretch" }, copyBtn, dlBtn),
+      h("label", {}, "Yedekten geri yükle (.json)"), rfile,
+      h("div", { class: "actions" }, restoreBtn)),
+    h("div", { class: "panel" },
+      h("h3", {}, "Nasıl çalışır"),
+      h("p", { class: "muted small" }, "Zamanlama Anki'nin klasik SM-2 tabanlı algoritmasına benzer: yeni kart öğrenme adımlarından geçer, mezun olunca gün bazlı aralıklarla döner. İyi her seferinde aralığı kolaylık katsayısıyla (başlangıç %250) çarpar, Zor ve Tekrar katsayıyı düşürür, Kolay artırır. Gün, ayardaki saatte başlar."),
+      h("p", { class: "muted small" }, h("kbd", {}, "Boşluk"), " cevabı göster / İyi, ", h("kbd", {}, "1-4"), " cevap, ", h("kbd", {}, "z"), " geri al, ", h("kbd", {}, "r"), " tekrar dinle (klavyede)."))]);
+}
+
+/* ---------- boot ---------- */
+async function getClaude() {
+  for (let i = 0; i < 30; i++) {
+    if (window.claude && typeof window.claude.use === "function") return window.claude;
+    await sleep(100);
+  }
+  return null;
+}
+function startLocal() {
+  S.mode = "local";
+  const data = lsRead();
+  if (data) {
+    (data.decks || []).forEach(applyLocal);
+    (data.cards || []).forEach(applyLocal);
+    if (data.settings) applyLocal({ ...data.settings, kind: "settings" });
+  }
+  S.loading = false;
+  render();
+}
+function startCloud(db, id) {
+  S.mode = "cloud";
+  col = db.collection("data/users/" + id);
+  const timer = setTimeout(() => { S.cloudWarn = true; S.loading = false; refresh(); }, 10000);
+  col.onSnapshot(snap => {
+    for (const ch of snap.docChanges()) {
+      if (ch.type === "removed") { if (!chains.has(ch.doc.id)) removeLocal(ch.doc.id); continue; }
+      const d = ch.doc.data();
+      if (d) applyLocal(JSON.parse(JSON.stringify(d)));
+    }
+    if (!snap.metadata.fromCache) { clearTimeout(timer); S.cloudWarn = false; }
+    S.loading = false;
+    refresh();
+  }, err => {
+    clearTimeout(timer);
+    S.cloudErr = (err && err.code) || "unavailable";
+    S.loading = false;
+    refresh();
+  });
+}
+async function init() {
+  render();
+  let db = null, user = null, id = null;
+  try {
+    const cl = await getClaude();
+    if (cl) {
+      [db, user] = await Promise.all([cl.use("db"), cl.use("user")]);
+      if (user) id = await user.id();
+      cl.use("downloads").then(d => { S.downloads = d; if (S.view.name === "settings") render(); }).catch(() => {});
+      cl.use("sample").then(sm => { S.sample = sm; if (sm && ["home", "deck"].includes(S.view.name)) render(); }).catch(() => {});
+    }
+  } catch (e) {}
+  if (db && id) startCloud(db, id); else startLocal();
+}
+init();
+</script>
+</body>
+</html>
